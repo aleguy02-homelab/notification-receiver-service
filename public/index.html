@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toast Notifications</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.css">
+  <style>
+    .toastify {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,
+                  "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+  </style>
+</head>
+<body style="background-color: rgb(39, 41, 67);">
+  <div style="font-family: system-ui, sans-serif; max-width: 32rem; margin: 2rem auto; padding: 0 1rem; color: beige;">
+    <h1>mmm toast</h1>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.js"></script>
+  <script>
+    const SEVERITY_COLORS = { HIGH: '#c53030', MEDIUM: '#d69e2e', LOW: '#276749' };
+    const ev = new EventSource('/toast/events');
+    ev.onmessage = function (e) {
+      const d = JSON.parse(e.data);
+      const color = SEVERITY_COLORS[d.severity] || '#4a5568';
+      
+      let text = "~~ " + d.title + " ~~";
+      if (d.body)
+        text += '\n' + d.body;
+      text += '\n\nsource ip: ' + d.src_ip;
+      
+      Toastify({
+        text: text,
+        duration: 8000,
+        close: true,
+        gravity: 'top',
+        position: 'right',
+        style: { background: color }
+      }).showToast();
+    };
+    ev.onerror = function () { ev.close(); setTimeout(function () { location.reload(); }, 2000); };
+  </script>
+</body>
+</html>
