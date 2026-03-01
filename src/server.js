@@ -78,7 +78,20 @@ async function start() {
   const app = await buildApp();
   const host = process.env.HOST || '0.0.0.0';
   const port = Number(process.env.PORT) || 3000;
+  
   await app.listen({ host, port });
+
+  const shutdown = async () => {
+    console.log('Shutting down...');
+    for (const res of sseClients) {
+      try { res.end(); } catch {}
+    }
+    await app.close();
+    process.exit(0);
+  };
+
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
 
 start().catch((err) => {
